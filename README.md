@@ -16,12 +16,12 @@ End-to-end OFDM transmit → capture → postprocess pipeline for over-the-air (
        │                                           .npz files
   tx_waveform.npz                                       │
        ▲                                                ▼
-       │                                       ┌────────────────┐
- ofdm_frame_gen.py                             │  Laptop/PC     │
-                                               │                │
- snr_sweep.sh ◀── runs from  ORBIT/COSMOS      │  postprocess   │
-                                               │   .ipynb       │
-                                               └────────────────┘
+       │                                         ┌────────────────┐
+ ofdm_frame_gen.py                               │  Laptop/PC     │
+                                                 │                │
+snr_sweep.sh ◀── runs from  ORBIT/COSMOS console │  postprocess   │
+                                                 │   .ipynb       │
+                                                 └────────────────┘
 ```
 
 The pipeline has four stages:
