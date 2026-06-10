@@ -135,7 +135,8 @@ RX_HOST="root@node3-20"
 Then run from the console:
 
 ```bash
-bash snr_sweep.sh run1
+chmod +x snr_sweep.sh
+./snr_sweep.sh run1
 ```
 This sweeps TX gain [31, 29, 27, 25] dB, captures 1 s per point (with 5 s settling), and records a noise-floor capture with no TX signal. (you can also edit/increase the gain points as you change usrp) 
 
@@ -164,8 +165,8 @@ Generates a deterministic OFDM waveform with known preamble, pilots, and data bi
 | `--freq` | 3.5e9 | Center frequency (Hz) |
 | `--n-frames` | 500 | Number of frames in waveform |
 | `--seed` | 42 | RNG seed (deterministic data bits) |
-| `--tx-scale` | 0.3 | Peak amplitude scaling |
-| `--out` | `tx_waveform_v2.npz` | Output file |
+| `--tx-scale` | 0.5 | Peak amplitude scaling |
+| `--out` | `tx_waveform.npz` | Output file |
 
 ### `tx_ofdm_ota.py`
 
