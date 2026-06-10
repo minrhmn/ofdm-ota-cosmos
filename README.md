@@ -1,12 +1,12 @@
 # OFDM Over-the-Air on COSMOS/ORBIT
 
-End-to-end OFDM transmit → capture → postprocess pipeline for over-the-air (OTA) SNR and BER measurements on the [COSMOS](https://cosmos-lab.org) / [ORBIT](https://orbit-lab.org) wireless testbed using USRP X310 SDRs at 3.5 GHz.
+End-to-end OFDM transmit → capture → postprocess pipeline for over-the-air (OTA) SNR and BER measurements on the [COSMOS](https://cosmos-lab.org) / [ORBIT](https://orbit-lab.org) wireless testbed using USRP X310 SDRs at sub-6 GHz.
 
 ## Overview
 
 ```
-┌──────────────┐         OTA @ 3.5 GHz          ┌──────────────┐
-│   TX Node    │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ▶│   RX Node    │
+┌──────────────┐         OTA @ sub-6 GHz         ┌──────────────┐
+│   TX Node    │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ▶  │   RX Node    │
 │  (X310/PCIe) │                                 │  (X310/PCIe) │
 │              │                                 │              │
 │  tx_ofdm_ota │                                 │ rx_capture   │
@@ -19,7 +19,7 @@ End-to-end OFDM transmit → capture → postprocess pipeline for over-the-air (
        │                                       ┌────────────────┐
  ofdm_frame_gen.py                             │  Laptop/PC     │
                                                │                │
- snr_sweep.sh ◀── runs from ──▶ ORBIT console  │  postprocess   │
+ snr_sweep.sh ◀── runs from  ORBIT/COSMOS      │  postprocess   │
                                                │   .ipynb       │
                                                └────────────────┘
 ```
@@ -28,7 +28,7 @@ The pipeline has four stages:
 
 1. **Generate** a known OFDM waveform offline (`ofdm_frame_gen.py`)
 2. **Transmit** continuously from a TX node and **capture** IQ samples on an RX node (`tx_ofdm_ota.py`, `rx_capture_ota.py`), automated across multiple TX gain levels via a shell script (`snr_sweep.sh`)
-3. **Pull** the `.npz` capture files to a local machine
+3. **Pull** the `.npz` capture files to a local machine/server
 4. **Postprocess** — frame sync, CFO correction, channel estimation, equalization, SNR/BER computation (`snr_sweep_postprocess.ipynb`)
 
 ## OFDM Frame Structure
@@ -68,8 +68,8 @@ Index:       0         1       2    3         13     14       15
 ### Testbed
 
 - **ORBIT/COSMOS account** — request access at [orbit-lab.org](https://www.orbit-lab.org)
-- **Two X310 nodes** with SBX-120, CBX-120, or UBX-160 daughterboards (any combination that covers 3.5 GHz)
-- Nodes connected via **PCIe** (`resource=RIO0`) or **10G Ethernet** (`addr=192.168.40.2`)
+- **Two X310 nodes** with SBX-120, CBX-120, or UBX-160 daughterboards (any combinations or any usrp)
+- Nodes connected via **PCIe** (`resource=RIO0`) or **10G Ethernet** (`addr=192.168.40.2`), or USB for B200 series usrps
 - **External 10 MHz reference** distributed to both nodes (standard on ORBIT grid racks) — or use `--ref internal` if unavailable
 
 ### On the ORBIT nodes (TX and RX)
@@ -81,12 +81,10 @@ Index:       0         1       2    3         13     14       15
 A pre-built ORBIT image with UHD 4.6 + Python bindings is available on the testbed. From the ORBIT console:
 
 ```bash
-omf load -i <image-name>.ndz -t <your-tx-node>,<your-rx-node>
+omf load -i mr1983_ota_ofdm.ndz -t <your-tx-node>,<your-rx-node>
 ```
 
-> **Note:** Contact the testbed administrators or the repository maintainer for the current image name.
-
-### On your laptop (postprocessing)
+### On your laptop/any server, keep the colleced data together (postprocessing)
 
 ```bash
 pip install -r requirements.txt
@@ -96,13 +94,13 @@ Requires: NumPy, SciPy, Matplotlib, Jupyter.
 
 ## Quick Start
 
-### 1. Generate the TX waveform (once, on any machine)
+### 1. Generate the TX waveform (once, on any machine, simple do in tx node)
 
 ```bash
 python3 ofdm_frame_gen.py --n-frames 500 --out tx_waveform.npz
 ```
 
-Copy `tx_waveform.npz` to the TX node:
+Copy `tx_waveform.npz` to the TX node: (if you didn't run in node)
 
 ```bash
 scp tx_waveform.npz <user>@<console>:
@@ -116,18 +114,14 @@ Open two terminals from the ORBIT console.
 **Terminal 1 — TX node:**
 
 ```bash
-ssh root@<tx-node>
-cd ~/sb2_ota
-python3 tx_ofdm_ota.py --gain 31.5
+python3 tx_ofdm_ota.py 
 # Transmitting... Ctrl+C to stop
 ```
 
 **Terminal 2 — RX node:**
 
 ```bash
-ssh root@<rx-node>
-cd ~/sb2_ota
-python3 rx_capture_ota.py --settle 5.0 --duration 1.0 --out rx_capture.npz
+python3 rx_capture_ota.py 
 ```
 
 ### 3. Run an automated SNR sweep
@@ -138,22 +132,20 @@ Edit `snr_sweep.sh` to set your node names:
 TX_HOST="root@node3-1"
 RX_HOST="root@node3-20"
 ```
-
 Then run from the console:
 
 ```bash
 bash snr_sweep.sh run1
 ```
-
-This sweeps TX gain [31, 29, 27, 25] dB, captures 1 s per point (with 5 s settling), and records a noise-floor capture with no TX signal.
+This sweeps TX gain [31, 29, 27, 25] dB, captures 1 s per point (with 5 s settling), and records a noise-floor capture with no TX signal. (you can also edit/increase the gain points as you change usrp) 
 
 ### 4. Pull data to your laptop
 
 ```bash
-scp -J <user>@<console> root@<rx-node>:/root/snr_sweep/rx_run1_*.npz ./snr_sweep/
-scp -J <user>@<console> root@<tx-node>:~/sb2_ota/tx_waveform.npz ./snr_sweep/
+scp -r -A -J <user>@<console> root@<rx-node>:/root/snr_sweep ./
+scp -r -A -J <user>@<console> root@<tx-node>:/root/snr_sweep ./
 ```
-
+will pull the files in your laptop (if windows, check in users in local disk: C)
 ### 5. Postprocess
 
 Open `snr_sweep_postprocess.ipynb` in Jupyter. Set the paths in Cell 1 and run all cells. Output includes a summary table, BER vs. SNR curves, QPSK constellations, channel frequency response, and per-subcarrier SNR.
