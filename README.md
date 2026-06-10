@@ -238,7 +238,7 @@ Jupyter notebook with one processing step per cell:
 
 ## Acknowledgments
 
-This work is supported by NSF Award [#2328260](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2328260) (NextGEM). Experiments are conducted on the [COSMOS](https://cosmos-lab.org) and [ORBIT](https://orbit-lab.org) testbeds at WINLAB, Rutgers University.
+Experiments are conducted on the [COSMOS](https://cosmos-lab.org) and [ORBIT](https://orbit-lab.org) testbeds at WINLAB, Rutgers University.
 
 ## License
 
