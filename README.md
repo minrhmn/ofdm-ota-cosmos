@@ -94,7 +94,7 @@ Requires: NumPy, SciPy, Matplotlib, Jupyter.
 
 ## Quick Start
 
-### 1. Generate the TX waveform (once, on any machine, simple do in tx node)
+### 1. Generate the TX waveform (once, on any machine, simply do in tx node)
 
 ```bash
 python3 ofdm_frame_gen.py --n-frames 500 --out tx_waveform.npz
@@ -104,7 +104,7 @@ Copy `tx_waveform.npz` to the TX node: (if you didn't run in node)
 
 ```bash
 scp tx_waveform.npz <user>@<console>:
-ssh <user>@<console> "scp tx_waveform.npz root@<tx-node>:~/sb2_ota/"
+scp tx_waveform.npz root@<tx-node>:~/sb2_ota/"
 ```
 
 ### 2. Run a single TX/RX capture
